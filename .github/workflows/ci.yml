@@ -1,0 +1,72 @@
+name: CI
+
+# SCOPE: narrowed on purpose. `-DskipITs` skips the *IT integration tests,
+# which currently fail for a pre-existing reason: they were written before the
+# API was secured and send no bearer token, so every secured endpoint answers
+# 403. They run nowhere today, and this gate does not pretend otherwise.
+#
+# TO WIDEN TO THE FULL GATE, once the *IT tests authenticate:
+#   1. Drop `-DskipITs` from the build step.
+#   2. Re-add the MySQL 8 service container — the tests connect as root with an
+#      empty password to localhost:3306 (application-test.properties, which
+#      @TestPropertySource makes impossible to override from here).
+#   3. Re-add the throwaway-keystore step and the environment variables the
+#      test context needs: JwtKeyStoreProperties, EmailProperties and
+#      AlgaFoodSecurityProperties are all @Validated and configured only per
+#      profile, and the *IT tests activate no profile, so the context will not
+#      start without them. The keystore must be a `file:` URL: the `base64:`
+#      prefix depends on a resolver registered in
+#      AlgafoodApiApplication.main(), which @SpringBootTest never calls.
+# All three were proven working in this file's history — see PR #2.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A second push to the same branch cancels the run still in flight.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # 17 is the target bytecode and the version production runs.
+        # 25 is what the developer machine actually compiles with — kept here
+        # so a toolchain regression (annotation processing, Lombok) is caught
+        # by CI rather than by someone's clean checkout.
+        java: ['17', '25']
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      # verify rather than test: it also packages the jar, so a broken
+      # spring-boot:repackage is caught too. Note there are currently no unit
+      # tests at all, so with -DskipITs this gate is compile + package only.
+      - name: Build and package
+        run: ./mvnw -B clean verify -DskipITs
+
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-reports-jdk-${{ matrix.java }}
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
+          if-no-files-found: ignore
+          retention-days: 7

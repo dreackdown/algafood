@@ -97,7 +97,7 @@ Secrets are not in the repository. `application.properties` starts with
 cp .env.example .env     # then fill in the values
 ```
 
-Required for the `development` profile: `ALGAFOOD_JWT_KEYSTORE_LOCATION`,
+Required for the `development` profile: `ALGAFOOD_JWT_KEYSTORE_JKS_LOCATION`,
 `ALGAFOOD_JWT_KEYSTORE_PASSWORD`, `ALGAFOOD_BACKEND_CLIENT_SECRET`,
 `ALGAFOOD_WEB_CLIENT_SECRET`. `JwtKeyStoreProperties` is `@Validated`, so a
 missing value fails startup loudly instead of falling back to a default.
