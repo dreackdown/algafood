@@ -60,6 +60,18 @@ class ContratoApiIT extends AbstractApiIT {
 	}
 
 	@Test
+	void deveMontarLinksComOEnderecoPublicoDoProxy() {
+		given().spec(admin)
+			.header("X-Forwarded-Proto", "https")
+			.header("X-Forwarded-Host", "api.algafood.test")
+			.get("/v1/cozinhas")
+			.then()
+			.statusCode(200)
+			.body("_embedded.cozinhas[0]._links.self.href",
+					equalTo("https://api.algafood.test/v1/cozinhas/" + dados.cozinha.getId()));
+	}
+
+	@Test
 	void deveManterFormatoDoPageJsonSerializer() throws Exception {
 		var pagina = new PageImpl<>(List.of("a", "b"), PageRequest.of(0, 2), 5);
 

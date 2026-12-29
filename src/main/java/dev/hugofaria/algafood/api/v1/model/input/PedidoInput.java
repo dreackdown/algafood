@@ -24,9 +24,8 @@ public class PedidoInput {
 	@NotNull
 	private FormaPagamentoIdInput formaPagamento;
 	
-	@Valid
 	@Size(min = 1)
 	@NotNull
-	private List<ItemPedidoInput> itens;
+	private List<@Valid ItemPedidoInput> itens;
 	
 }

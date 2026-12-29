@@ -1,6 +1,6 @@
 # Security Considerations
 
-Specific to this stack (Spring Boot 4.0 + Spring Security 7 +
+Specific to this stack (Spring Boot 4.2 + Spring Security 7 +
 JPA/MySQL + S3) and this domain (PII of clients, order history, photo
 uploads). The project is production-bound, so the items under "Known issues"
 are real debt, not hypotheticals.
@@ -100,7 +100,7 @@ Manager or SSM Parameter Store.
 - Redis holds HTTP sessions in production
   (`spring.autoconfigure.exclude=` cleared) — it must require auth and stay
   private to the VPC; a reachable Redis means session takeover.
-- `server.forward-headers-strategy=framework` is set because the app runs
+- `server.request.header.forwarded.strategy=framework` is set because the app runs
   behind nginx/ALB. Only trust `X-Forwarded-*` when a proxy you control
   actually sets them, otherwise clients can spoof the origin in generated
   HATEOAS links.
@@ -109,9 +109,8 @@ Manager or SSM Parameter Store.
 
 ## Dependencies
 
-- Spring Boot 4.0.x is **out of support from 2026-12-31** and then receives
-  no security patches. Treat this as the single largest security item on the
-  project; the upgrade path is in @agent_docs/architecture.md.
+- Spring Boot 4.2.x has open-source support until 2027-12-31. Keep it on the
+  latest patch release.
 - Check new dependencies against the Spring Boot managed BOM before
   adding them; mismatched versions here tend to break the security filter
   chains first.
