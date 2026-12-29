@@ -87,7 +87,7 @@ introspection/JWKS URIs are the seams.
 
 ## Version pinning and the upgrade path
 
-Java 17 and Spring Boot **3.5.16** are pinned (see CLAUDE.md). Spring Boot
+Java 25 and Spring Boot **3.5.16** are pinned (see CLAUDE.md). Spring Boot
 3.5.x left OSS support in June 2026; current stable is 4.2.x (Dec 2026). Do
 not generate code against newer APIs, and do not bump versions as a side
 effect of another task.
@@ -97,7 +97,7 @@ separate piece of work:
 
 1. **3.0 → 3.5**: done.
 2. **3.5 → 4.x**: largest jump — Spring Framework 7 / Security 7 /
-   Hibernate 7, minimum Java 17 (Java 25 LTS recommended), and the
+   Hibernate 7, and the
    `spring-boot-starter-web` / HATEOAS / SpringDoc stack all shift. Expect
    the security configuration and the ModelMapper setup to need rework;
    consider replacing ModelMapper (effectively unmaintained) with

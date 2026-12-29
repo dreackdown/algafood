@@ -27,7 +27,7 @@ public class PdfVendaReportService implements VendaReportService {
 					"/relatorios/vendas-diarias.jasper");
 			
 			var parametros = new HashMap<String, Object>();
-			parametros.put("REPORT_LOCALE", new Locale("pt", "BR"));
+			parametros.put("REPORT_LOCALE", Locale.of("pt", "BR"));
 			
 			var vendasDiarias = vendaQueryService.consultarVendasDiarias(filtro, timeOffset);
 			var dataSource = new JRBeanCollectionDataSource(vendasDiarias);

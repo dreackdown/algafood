@@ -9,12 +9,10 @@ production-bound codebase.
 
 # Stack
 
-- Java 17 (LTS) — **pinned** target bytecode (`java.version=17`), do not
-  propose a language upgrade. The local toolchain is JDK 25, which compiles
-  with `--release 17`; `maven-compiler-plugin` therefore declares
-  `annotationProcessorPaths` explicitly in `pom.xml`, and that must not be
-  reverted: JDK 23+ no longer auto-discovers annotation processors on the
-  classpath
+- Java 25 (LTS) — **pinned** (`java.version=25`). `maven-compiler-plugin`
+  declares `annotationProcessorPaths` explicitly in `pom.xml`, and that must
+  not be reverted: JDK 23+ no longer auto-discovers annotation processors on
+  the classpath
 - Spring Boot 3.5.16 — **pinned**; see @agent_docs/architecture.md for the
   upgrade path. Never suggest Spring Boot 4.x APIs: they do not exist
   in this version
@@ -54,7 +52,7 @@ docker compose up -d algafood-mysql algafood-redis
 ./mvnw clean package
 
 # Build Docker image
-./mvnw clean package dockerfile:build -Pdocker -DskipTests
+./mvnw clean package -DskipTests && docker compose build algafood-api
 ```
 
 There is no linter or type-checker configured (Java is statically typed;
