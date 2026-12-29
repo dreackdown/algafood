@@ -66,7 +66,11 @@ jobs:
             -keypass ci-throwaway \
             -validity 1 \
             -dname "CN=algafood-ci, OU=ci, O=algafood, L=NA, ST=NA, C=BR"
-          echo "ALGAFOOD_JWT_KEYSTORE_JKS_LOCATION=base64:$(base64 -w0 ci-keystore.p12)" >> "$GITHUB_ENV"
+          # file: and not base64: on purpose — Base64ProtocolResolver is
+          # registered in AlgafoodApiApplication.main() via addListeners, and
+          # @SpringBootTest never calls main(), so the base64: prefix has no
+          # resolver inside the test context.
+          echo "ALGAFOOD_JWT_KEYSTORE_JKS_LOCATION=file:$PWD/ci-keystore.p12" >> "$GITHUB_ENV"
 
       - name: Build and run tests
         env:

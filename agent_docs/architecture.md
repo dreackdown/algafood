@@ -116,3 +116,19 @@ Before starting any of these, make sure the integration test suite actually
 covers the order lifecycle and the authorization rules — today it only
 covers `CadastroCozinhaIT` and `CadastroRestauranteIT`, which is not enough
 to catch a security regression during the upgrade.
+
+## `base64:` keystores do not work under `@SpringBootTest`
+
+`Base64ProtocolResolver` (`core/io/`) is registered in
+`AlgafoodApiApplication.main()` with `app.addListeners(...)`. `@SpringBootTest`
+builds the context itself and never calls `main()`, so inside integration
+tests the `base64:` prefix has no resolver and Spring tries to load it as a
+plain resource path — the failure reads
+`FileNotFoundException: Could not open ServletContext resource [/base64:...]`.
+
+Anything running under `@SpringBootTest` therefore has to point
+`algafood.jwt.keystore.jks-location` at a `file:` URL instead, which is what
+CI does. If the `base64:` form is ever needed in tests, the resolver has to
+be registered somewhere the test context also sees — an
+`ApplicationContextInitializer` registered through
+`META-INF/spring.factories` rather than in `main()`.
