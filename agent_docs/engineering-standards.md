@@ -46,36 +46,23 @@ section or in `.claude/rules/` — this file explains the "why," not the
   runs `./mvnw -q clean test`, which is unit tests only. What the integration
   tests cover is listed in `agent_docs/architecture.md`. There is no separate
   lint/typecheck step; the compiler is the gate.
-- **The `*IT` tests are currently broken, and not for a subtle reason.** They
-  were written before the API was secured and send no bearer token, so every
-  secured endpoint answers 403. Fixing them means minting a JWT signed with
-  the project's keystore, carrying the right `authorities` and
-  `SCOPE_READ`/`SCOPE_WRITE`, and sending it as a bearer token. Until that
-  happens `-DskipITs` stays, and the header comment in the workflow lists
-  exactly what to restore to widen the gate.
-- **The test context needs configuration the `development` profile normally
-  supplies.** The `*IT` tests use
-  `@TestPropertySource("/application-test.properties")` and activate no
-  profile, so the three `@Validated` `@ConfigurationProperties` beans —
-  `algafood.jwt.keystore.*` (`JwtKeyStoreProperties`),
-  `algafood.email.remetente` (`EmailProperties`) and
-  `algafood.auth.provider-url` (`AlgaFoodSecurityProperties`) — must come from
-  the environment: none is in that file and all are set only per profile.
-  Miss one and the context fails to start before a single assertion runs.
-  Anything new that is `@Validated` and configured only in a profile has to be
-  added wherever the tests get their environment too.
+- **New integration tests extend `AbstractApiIT`.** It clears the database,
+  generates a throwaway keystore, supplies the `@Validated` properties that
+  are otherwise only set per profile (together with
+  `application-test.properties`) and signs tokens with the scopes and
+  permissions a test asks for. Anything new that is `@Validated` and
+  configured only in a profile has to be added there too, or the context
+  fails to start.
 - **Type safety:** Java 25 with no additional static-analysis tooling today.
   If one is added, prefer it over prose rules and reference its command in
   CLAUDE.md.
 - **Test-driven bug fixes:** write the failing test as a `*IT` integration
   test under `src/test/java` using RestAssured when the bug is reachable
   through the API, or as a plain unit test when it is pure domain logic
-  (`Pedido`, `StatusPedido`, pricing). Current coverage is thin — two ITs —
-  so adding a test with a fix is high-value here, not ceremony.
+  (`Pedido`, `StatusPedido`, pricing).
 - **Current documentation over memory:** this project is pinned to Spring
-  Boot 3.0.0, which is several major versions behind current. Memorized
-  "modern Spring" patterns are frequently wrong here — check the 3.0.x
-  reference docs, and when in doubt check what the code already does.
+  Boot 3.5.16, which is behind current. Memorized "modern Spring" patterns
+  can be wrong here — check the 3.5.x reference docs, and when in doubt check what the code already does.
 - **Performance:** the realistic hotspots are N+1 queries from lazy JPA
   associations and unbounded result sets. Use fetch joins or
   `@EntityGraph` and keep endpoints paginated; verify with
