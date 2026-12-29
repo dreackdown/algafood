@@ -1,27 +1,6 @@
-## 💻 Sobre o projeto
+# Projeto do curso Especialista Spring REST (ESR) da AlgaWorks
 
-Algafood é um serviço de entrega de alimentos a uma ampla variedade de restaurantes locais. Suas funcionalidades incluem consulta de restaurantes, pedidos, status de entregas e processamento de pagamentos.
----
+REST API desenvolvida com Spring Boot seguindo as melhoras práticas do mercado no curso Especialista Spring REST.
 
----
-
-As seguintes tecnologias foram utilizadas no desenvolvimento da API Rest do projeto:
-
-- **[Java 17](https://www.oracle.com/java)**
-- **[Spring Boot  2.7.4](https://spring.io/projects/spring-boot)**
-- **[Maven](https://maven.apache.org)**
-- **[MySQL](https://www.mysql.com)**
-- **[Hibernate](https://hibernate.org)**
-- **[Amazon S3](https://aws.amazon.com/pt/s3/)**
-- **[Flyway](https://flywaydb.org)**
-- **[Lombok](https://projectlombok.org)**
-- **[ModelMapper](https://modelmapper.org)**
-- **[JUnit 5](https://junit.org/junit5)** 
-
----
-
-## 📝 Licença
-
-Projeto desenvolvido por [Hugo Faria Lima](https://www.linkedin.com/in/hugofarialima/).
-
----
+Neste curso partimos do básico como os CRUDS, e vamos muito além, com tópicos avançados como: 
+Segurança (JWT Oauth2), upload de arquivos, envio de mails, caches, HATEOAS, documentação com Swagger, testes de integração, projeções com JPA, DDD, Domain Events, Oauth2 para segurança, migração e versionamento de base dados (Flyway), e muito mais!
