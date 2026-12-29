@@ -66,12 +66,12 @@ jobs:
             -keypass ci-throwaway \
             -validity 1 \
             -dname "CN=algafood-ci, OU=ci, O=algafood, L=NA, ST=NA, C=BR"
-          echo "ALGAFOOD_JWT_KEYSTORE_LOCATION=base64:$(base64 -w0 ci-keystore.p12)" >> "$GITHUB_ENV"
+          echo "ALGAFOOD_JWT_KEYSTORE_JKS_LOCATION=base64:$(base64 -w0 ci-keystore.p12)" >> "$GITHUB_ENV"
 
       - name: Build and run tests
         env:
           ALGAFOOD_JWT_KEYSTORE_PASSWORD: ci-throwaway
-          ALGAFOOD_JWT_KEYPAIR_ALIAS: algafood
+          ALGAFOOD_JWT_KEYSTORE_KEYPAIR_ALIAS: algafood
           # Client secrets are only read by the resource server's introspection
           # client, which the tests never call out through.
           ALGAFOOD_BACKEND_CLIENT_SECRET: ci-not-a-real-secret
