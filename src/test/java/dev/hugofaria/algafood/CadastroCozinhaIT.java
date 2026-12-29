@@ -2,37 +2,22 @@ package dev.hugofaria.algafood;
 
 import dev.hugofaria.algafood.domain.model.Cozinha;
 import dev.hugofaria.algafood.domain.repository.CozinhaRepository;
-import dev.hugofaria.algafood.util.DatabaseCleaner;
 import dev.hugofaria.algafood.util.ResourceUtils;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource("/application-test.properties")
-public class CadastroCozinhaIT {
+public class CadastroCozinhaIT extends AbstractApiIT {
 
 	private static final int COZINHA_ID_INEXISTENTE = 100;
 
-	@LocalServerPort
-	private int port;
-	
-	@Autowired
-	private DatabaseCleaner databaseCleaner;
-	
 	@Autowired
 	private CozinhaRepository cozinhaRepository;
 	
@@ -42,14 +27,12 @@ public class CadastroCozinhaIT {
 	
 	@BeforeEach
 	public void setUp() {
-		RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
-		RestAssured.port = port;
 		RestAssured.basePath = "/v1/cozinhas";
+		RestAssured.requestSpecification = comLeituraEEscrita(1L, "EDITAR_COZINHAS");
 
 		jsonCorretoCozinhaChinesa = ResourceUtils.getContentFromResource(
 				"/json/correto/cozinha-chinesa.json");
 		
-		databaseCleaner.clearTables();
 		prepararDados();
 	}
 	
@@ -70,7 +53,7 @@ public class CadastroCozinhaIT {
 		.when()
 			.get()
 		.then()
-			.body("", hasSize(quantidadeCozinhasCadastradas));
+			.body("_embedded.cozinhas", hasSize(quantidadeCozinhasCadastradas));
 	}
 	
 	@Test

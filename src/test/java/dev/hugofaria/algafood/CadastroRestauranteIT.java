@@ -1,32 +1,27 @@
 package dev.hugofaria.algafood;
 
+import dev.hugofaria.algafood.domain.model.Cidade;
 import dev.hugofaria.algafood.domain.model.Cozinha;
+import dev.hugofaria.algafood.domain.model.Estado;
 import dev.hugofaria.algafood.domain.model.Restaurante;
+import dev.hugofaria.algafood.domain.repository.CidadeRepository;
 import dev.hugofaria.algafood.domain.repository.CozinhaRepository;
+import dev.hugofaria.algafood.domain.repository.EstadoRepository;
 import dev.hugofaria.algafood.domain.repository.RestauranteRepository;
-import dev.hugofaria.algafood.util.DatabaseCleaner;
 import dev.hugofaria.algafood.util.ResourceUtils;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource("/application-test.properties")
-public class CadastroRestauranteIT {
+public class CadastroRestauranteIT extends AbstractApiIT {
 
 	private static final String VIOLACAO_DE_REGRA_DE_NEGOCIO_PROBLEM_TYPE = "Violação de regra de negócio";
 
@@ -34,17 +29,17 @@ public class CadastroRestauranteIT {
 
 	private static final int RESTAURANTE_ID_INEXISTENTE = 100;
 
-	@LocalServerPort
-	private int port;
-	
-	@Autowired
-	private DatabaseCleaner databaseCleaner;
-	
 	@Autowired
 	private CozinhaRepository cozinhaRepository;
 	
 	@Autowired
 	private RestauranteRepository restauranteRepository;
+
+	@Autowired
+	private EstadoRepository estadoRepository;
+
+	@Autowired
+	private CidadeRepository cidadeRepository;
 	
 	private String jsonRestauranteCorreto;
 	private String jsonRestauranteSemFrete;
@@ -55,9 +50,8 @@ public class CadastroRestauranteIT {
 	
 	@BeforeEach
 	public void setUp() {
-		RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
-		RestAssured.port = port;
 		RestAssured.basePath = "/v1/restaurantes";
+		RestAssured.requestSpecification = comLeituraEEscrita(1L, "EDITAR_RESTAURANTES");
 
 		jsonRestauranteCorreto = ResourceUtils.getContentFromResource(
 				"/json/correto/restaurante-new-york-barbecue.json");
@@ -71,7 +65,6 @@ public class CadastroRestauranteIT {
 		jsonRestauranteComCozinhaInexistente = ResourceUtils.getContentFromResource(
 				"/json/incorreto/restaurante-new-york-barbecue-com-cozinha-inexistente.json");
 		
-		databaseCleaner.clearTables();
 		prepararDados();
 	}
 	
@@ -160,6 +153,15 @@ public class CadastroRestauranteIT {
 	}
 	
 	private void prepararDados() {
+		Estado estado = new Estado();
+		estado.setNome("Minas Gerais");
+		estadoRepository.save(estado);
+
+		Cidade cidade = new Cidade();
+		cidade.setNome("Uberlândia");
+		cidade.setEstado(estado);
+		cidadeRepository.save(cidade);
+
 		Cozinha cozinhaBrasileira = new Cozinha();
 		cozinhaBrasileira.setNome("Brasileira");
 		cozinhaRepository.save(cozinhaBrasileira);
