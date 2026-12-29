@@ -13,15 +13,18 @@ production-bound codebase.
   declares `annotationProcessorPaths` explicitly in `pom.xml`, and that must
   not be reverted: JDK 23+ no longer auto-discovers annotation processors on
   the classpath
-- Spring Boot 3.5.16 — **pinned**; see @agent_docs/architecture.md for the
-  upgrade path. Never suggest Spring Boot 4.x APIs: they do not exist
-  in this version
+- Spring Boot 4.0.11 — **pinned**; see @agent_docs/architecture.md for the
+  upgrade path. Starters are modular: each technology needs its own
+  (`-webmvc`, `-flyway`, `-session-data-redis`, …)
+- Jackson 3 (`tools.jackson.*`) with `spring.jackson.use-jackson2-defaults`,
+  which keeps the v1 JSON format. Annotations stay in
+  `com.fasterxml.jackson.annotation`
 - Maven via wrapper (`./mvnw`) — never assume a global `mvn`
 - MySQL 8 + Flyway, Redis (Spring Session; off unless
   `spring.autoconfigure.exclude` is cleared, as production does)
-- Spring Security OAuth2 Authorization Server 1.5 + Resource Server
+- Spring Security OAuth2 Authorization Server (part of Spring Security 7) + Resource Server
   (JWT and opaque-token introspection)
-- Spring HATEOAS, SpringDoc OpenAPI 2.10.3, ModelMapper 3.2.8, Lombok
+- Spring HATEOAS, SpringDoc OpenAPI 3.0.3, ModelMapper 3.2.8, Lombok
 - JasperReports 6.21.5 (sales reports), FreeMarker + Thymeleaf (emails),
   AWS SDK v2 S3 2.61.8 (photo storage)
 - Deploy target: AWS (EC2/ECS + RDS MySQL + S3), Docker image + nginx proxy

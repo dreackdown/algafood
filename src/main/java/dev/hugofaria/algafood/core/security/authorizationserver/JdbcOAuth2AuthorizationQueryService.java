@@ -27,8 +27,8 @@ public class JdbcOAuth2AuthorizationQueryService implements OAuth2AuthorizationQ
 
     public JdbcOAuth2AuthorizationQueryService(JdbcOperations jdbcOperations, RegisteredClientRepository repository) {
         this.jdbcOperations = jdbcOperations;
-        this.registeredClientRowMapper = new JdbcRegisteredClientRepository.RegisteredClientRowMapper();
-        this.oAuth2AuthorizationRowMapper = new JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper(repository);
+        this.registeredClientRowMapper = new JdbcRegisteredClientRepository.JsonMapperRegisteredClientRowMapper();
+        this.oAuth2AuthorizationRowMapper = new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(repository);
     }
 
     @Override

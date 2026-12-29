@@ -61,8 +61,8 @@ section or in `.claude/rules/` — this file explains the "why," not the
   through the API, or as a plain unit test when it is pure domain logic
   (`Pedido`, `StatusPedido`, pricing).
 - **Current documentation over memory:** this project is pinned to Spring
-  Boot 3.5.16, which is behind current. Memorized "modern Spring" patterns
-  can be wrong here — check the 3.5.x reference docs, and when in doubt check what the code already does.
+  Boot 4.0.11. Memorized Spring patterns are often from 3.x and can be wrong
+  here — check the 4.0.x reference docs, and when in doubt check what the code already does.
 - **Performance:** the realistic hotspots are N+1 queries from lazy JPA
   associations and unbounded result sets. Use fetch joins or
   `@EntityGraph` and keep endpoints paginated; verify with

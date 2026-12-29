@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import dev.hugofaria.algafood.util.CenarioPedido;
 import dev.hugofaria.algafood.util.ResourceUtils;
@@ -35,7 +35,7 @@ class ContratoApiIT extends AbstractApiIT {
 	@Autowired
 	private CenarioPedido cenario;
 	@Autowired
-	private ObjectMapper objectMapper;
+	private JsonMapper jsonMapper;
 
 	private CenarioPedido.Dados dados;
 	private RequestSpecification admin;
@@ -63,7 +63,7 @@ class ContratoApiIT extends AbstractApiIT {
 	void deveManterFormatoDoPageJsonSerializer() throws Exception {
 		var pagina = new PageImpl<>(List.of("a", "b"), PageRequest.of(0, 2), 5);
 
-		assertThat(objectMapper.writeValueAsString(pagina)).isEqualTo(
+		assertThat(jsonMapper.writeValueAsString(pagina)).isEqualTo(
 				"{\"content\":[\"a\",\"b\"],\"size\":2,\"totalElements\":5,\"totalPages\":3,\"number\":0}");
 	}
 
