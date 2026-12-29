@@ -11,20 +11,20 @@ production-bound codebase.
 
 - Java 17 (LTS) — **pinned** target bytecode (`java.version=17`), do not
   propose a language upgrade. The local toolchain is JDK 25, which compiles
-  with `--release 17`; two consequences are configured in `pom.xml` and must
-  not be reverted: `lombok.version` is overridden to 1.18.42 (the BOM's
-  1.18.24 cannot run on JDK 21+), and `maven-compiler-plugin` declares
-  `annotationProcessorPaths` explicitly, because JDK 23+ no longer
-  auto-discovers annotation processors on the classpath
-- Spring Boot 3.0.0 — **pinned**; see @agent_docs/architecture.md for the
-  upgrade path. Never suggest Spring Boot 3.2+/4.x APIs: they do not exist
+  with `--release 17`; `maven-compiler-plugin` therefore declares
+  `annotationProcessorPaths` explicitly in `pom.xml`, and that must not be
+  reverted: JDK 23+ no longer auto-discovers annotation processors on the
+  classpath
+- Spring Boot 3.5.16 — **pinned**; see @agent_docs/architecture.md for the
+  upgrade path. Never suggest Spring Boot 4.x APIs: they do not exist
   in this version
 - Maven via wrapper (`./mvnw`) — never assume a global `mvn`
-- MySQL 8 + Flyway (MySQL57Dialect), Redis (Spring Session)
-- Spring Security OAuth2 Authorization Server 1.0.0 + Resource Server
+- MySQL 8 + Flyway, Redis (Spring Session; off unless
+  `spring.autoconfigure.exclude` is cleared, as production does)
+- Spring Security OAuth2 Authorization Server 1.5 + Resource Server
   (JWT and opaque-token introspection)
-- Spring HATEOAS, SpringDoc OpenAPI 2.0.0, ModelMapper 3.0.0, Lombok
-- JasperReports 6.19.1 (sales reports), FreeMarker + Thymeleaf (emails),
+- Spring HATEOAS, SpringDoc OpenAPI 2.10.3, ModelMapper 3.2.8, Lombok
+- JasperReports 6.21.5 (sales reports), FreeMarker + Thymeleaf (emails),
   AWS SDK S3 1.12.204 (photo storage)
 - Deploy target: AWS (EC2/ECS + RDS MySQL + S3), Docker image + nginx proxy
 
@@ -43,7 +43,8 @@ docker compose up -d algafood-mysql algafood-redis
 # Unit tests
 ./mvnw test
 
-# Integration tests (*IT, Failsafe + RestAssured; wipes the DB)
+# Integration tests (*IT, Failsafe + RestAssured; wipes algafood_test).
+# Needs MySQL on localhost:3306 (root, empty password) and Redis on 6379
 ./mvnw verify
 
 # Full validation gate — run before considering any task done

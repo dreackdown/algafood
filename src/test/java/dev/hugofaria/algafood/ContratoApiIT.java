@@ -128,6 +128,17 @@ class ContratoApiIT extends AbstractApiIT {
 	}
 
 	@Test
+	void deveDescreverUrlInexistente() {
+		given().spec(admin).get("/v1/inexistente")
+			.then().statusCode(404).body("title", equalTo("Recurso não encontrado"));
+	}
+
+	@Test
+	void deveServirSwaggerUi() {
+		given().get("/swagger-ui/index.html").then().statusCode(200);
+	}
+
+	@Test
 	void deveRetornar409_QuandoExcluirCozinhaEmUso() {
 		given().spec(admin).delete("/v1/cozinhas/{id}", dados.cozinha.getId())
 			.then().statusCode(409).body("title", equalTo("Entidade em uso"));

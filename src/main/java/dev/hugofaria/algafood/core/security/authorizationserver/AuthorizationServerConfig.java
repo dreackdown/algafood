@@ -62,7 +62,7 @@ public class AuthorizationServerConfig {
             .exceptionHandling(exceptions -> {
                 exceptions.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"));
             })
-            .apply(authorizationServerConfigurer);
+            .with(authorizationServerConfigurer, Customizer.withDefaults());
 
         return http.formLogin(customizer -> customizer.loginPage("/login")).build();
     }
