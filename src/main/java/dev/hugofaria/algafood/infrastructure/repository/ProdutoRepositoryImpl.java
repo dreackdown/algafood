@@ -1,28 +1,30 @@
 package dev.hugofaria.algafood.infrastructure.repository;
 
-import dev.hugofaria.algafood.domain.model.FotoProduto;
-import dev.hugofaria.algafood.domain.repository.ProdutoRepositoryQueries;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import dev.hugofaria.algafood.domain.model.FotoProduto;
+import dev.hugofaria.algafood.domain.repository.ProdutoRepositoryQueries;
 
 @Repository
 public class ProdutoRepositoryImpl implements ProdutoRepositoryQueries {
 
-    @PersistenceContext
-    private EntityManager manager;
+	@PersistenceContext
+	private EntityManager manager;
 
-    @Transactional
-    @Override
-    public FotoProduto save(FotoProduto foto) {
-        return manager.merge(foto);
-    }
+	@Transactional
+	@Override
+	public FotoProduto save(FotoProduto foto) {
+		return manager.merge(foto);
+	}
 
-    @Transactional
-    @Override
-    public void delete(FotoProduto foto) {
-        manager.remove(foto);
-    }
+	@Transactional
+	@Override
+	public void delete(FotoProduto foto) {
+		manager.remove(foto);
+	}
+	
 }

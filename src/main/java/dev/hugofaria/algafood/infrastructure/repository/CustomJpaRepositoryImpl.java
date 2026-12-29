@@ -1,37 +1,40 @@
 package dev.hugofaria.algafood.infrastructure.repository;
 
-import dev.hugofaria.algafood.domain.repository.CustomJpaRepository;
+import java.util.Optional;
+
+import jakarta.persistence.EntityManager;
+
 import org.springframework.data.jpa.repository.support.JpaEntityInformation;
 import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 
-import javax.persistence.EntityManager;
-import java.util.Optional;
+import dev.hugofaria.algafood.domain.repository.CustomJpaRepository;
 
 public class CustomJpaRepositoryImpl<T, ID> extends SimpleJpaRepository<T, ID>
-        implements CustomJpaRepository<T, ID> {
+	implements CustomJpaRepository<T, ID> {
 
-    private final EntityManager manager;
+	private EntityManager manager;
+	
+	public CustomJpaRepositoryImpl(JpaEntityInformation<T, ?> entityInformation, 
+			EntityManager entityManager) {
+		super(entityInformation, entityManager);
+		
+		this.manager = entityManager;
+	}
 
-    public CustomJpaRepositoryImpl(JpaEntityInformation<T, ?> entityInformation,
-                                   EntityManager entityManager) {
-        super(entityInformation, entityManager);
+	@Override
+	public Optional<T> buscarPrimeiro() {
+		var jpql = "from " + getDomainClass().getName();
+		
+		T entity = manager.createQuery(jpql, getDomainClass())
+			.setMaxResults(1)
+			.getSingleResult();
+		
+		return Optional.ofNullable(entity);
+	}
 
-        this.manager = entityManager;
-    }
+	@Override
+	public void detach(T entity) {
+		manager.detach(entity);
+	}
 
-    @Override
-    public Optional<T> buscarPrimeiro() {
-        var jpql = "from " + getDomainClass().getName();
-
-        T entity = manager.createQuery(jpql, getDomainClass())
-                .setMaxResults(1)
-                .getSingleResult();
-
-        return Optional.ofNullable(entity);
-    }
-
-    @Override
-    public void detach(T entity) {
-        manager.detach(entity);
-    }
 }

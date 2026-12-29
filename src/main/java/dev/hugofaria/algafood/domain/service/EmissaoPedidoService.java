@@ -1,70 +1,82 @@
 package dev.hugofaria.algafood.domain.service;
 
-import dev.hugofaria.algafood.domain.exception.NegocioException;
-import dev.hugofaria.algafood.domain.exception.PedidoNaoEncontradoException;
-import dev.hugofaria.algafood.domain.model.*;
-import dev.hugofaria.algafood.domain.repository.PedidoRepository;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import dev.hugofaria.algafood.domain.exception.NegocioException;
+import dev.hugofaria.algafood.domain.exception.PedidoNaoEncontradoException;
+import dev.hugofaria.algafood.domain.model.Cidade;
+import dev.hugofaria.algafood.domain.model.FormaPagamento;
+import dev.hugofaria.algafood.domain.model.Pedido;
+import dev.hugofaria.algafood.domain.model.Produto;
+import dev.hugofaria.algafood.domain.model.Restaurante;
+import dev.hugofaria.algafood.domain.model.Usuario;
+import dev.hugofaria.algafood.domain.repository.PedidoRepository;
+
 @Service
-@AllArgsConstructor
 public class EmissaoPedidoService {
 
-    private final PedidoRepository pedidoRepository;
+	@Autowired
+	private PedidoRepository pedidoRepository;
 
-    private final CadastroRestauranteService cadastroRestaurante;
+	@Autowired
+	private CadastroRestauranteService cadastroRestaurante;
 
-    private final CadastroCidadeService cadastroCidade;
+	@Autowired
+	private CadastroCidadeService cadastroCidade;
 
-    private final CadastroUsuarioService cadastroUsuario;
+	@Autowired
+	private CadastroUsuarioService cadastroUsuario;
 
-    private final CadastroProdutoService cadastroProduto;
+	@Autowired
+	private CadastroProdutoService cadastroProduto;
 
-    private final CadastroFormaPagamentoService cadastroFormaPagamento;
+	@Autowired
+	private CadastroFormaPagamentoService cadastroFormaPagamento;
 
-    @Transactional
-    public Pedido emitir(Pedido pedido) {
-        validarPedido(pedido);
-        validarItens(pedido);
+	@Transactional
+	public Pedido emitir(Pedido pedido) {
+		validarPedido(pedido);
+		validarItens(pedido);
 
-        pedido.setTaxaFrete(pedido.getRestaurante().getTaxaFrete());
-        pedido.calcularValorTotal();
+		pedido.setTaxaFrete(pedido.getRestaurante().getTaxaFrete());
+		pedido.calcularValorTotal();
 
-        return pedidoRepository.save(pedido);
-    }
+		return pedidoRepository.save(pedido);
+	}
 
-    private void validarPedido(Pedido pedido) {
-        Cidade cidade = cadastroCidade.buscarOuFalhar(pedido.getEnderecoEntrega().getCidade().getId());
-        Usuario cliente = cadastroUsuario.buscarOuFalhar(pedido.getCliente().getId());
-        Restaurante restaurante = cadastroRestaurante.buscarOuFalhar(pedido.getRestaurante().getId());
-        FormaPagamento formaPagamento = cadastroFormaPagamento.buscarOuFalhar(pedido.getFormaPagamento().getId());
+	private void validarPedido(Pedido pedido) {
+		Cidade cidade = cadastroCidade.buscarOuFalhar(pedido.getEnderecoEntrega().getCidade().getId());
+		Usuario cliente = cadastroUsuario.buscarOuFalhar(pedido.getCliente().getId());
+		Restaurante restaurante = cadastroRestaurante.buscarOuFalhar(pedido.getRestaurante().getId());
+		FormaPagamento formaPagamento = cadastroFormaPagamento.buscarOuFalhar(pedido.getFormaPagamento().getId());
 
-        pedido.getEnderecoEntrega().setCidade(cidade);
-        pedido.setCliente(cliente);
-        pedido.setRestaurante(restaurante);
-        pedido.setFormaPagamento(formaPagamento);
+		pedido.getEnderecoEntrega().setCidade(cidade);
+		pedido.setCliente(cliente);
+		pedido.setRestaurante(restaurante);
+		pedido.setFormaPagamento(formaPagamento);
+		
+		if (restaurante.naoAceitaFormaPagamento(formaPagamento)) {
+			throw new NegocioException(String.format("Forma de pagamento '%s' não é aceita por esse restaurante.",
+					formaPagamento.getDescricao()));
+		}
+	}
 
-        if (restaurante.naoAceitaFormaPagamento(formaPagamento)) {
-            throw new NegocioException(String.format("Forma de pagamento '%s' não é aceita por esse restaurante.",
-                    formaPagamento.getDescricao()));
-        }
-    }
+	private void validarItens(Pedido pedido) {
+		pedido.getItens().forEach(item -> {
+			Produto produto = cadastroProduto.buscarOuFalhar(
+					pedido.getRestaurante().getId(), item.getProduto().getId());
+			
+			item.setPedido(pedido);
+			item.setProduto(produto);
+			item.setPrecoUnitario(produto.getPreco());
+		});
+	}
+	
+	public Pedido buscarOuFalhar(String codigoPedido) {
+		return pedidoRepository.findByCodigo(codigoPedido)
+			.orElseThrow(() -> new PedidoNaoEncontradoException(codigoPedido));
+	}
 
-    private void validarItens(Pedido pedido) {
-        pedido.getItens().forEach(item -> {
-            Produto produto = cadastroProduto.buscarOuFalhar(
-                    pedido.getRestaurante().getId(), item.getProduto().getId());
-
-            item.setPedido(pedido);
-            item.setProduto(produto);
-            item.setPrecoUnitario(produto.getPreco());
-        });
-    }
-
-    public Pedido buscarOuFalhar(String codigoPedido) {
-        return pedidoRepository.findByCodigo(codigoPedido)
-                .orElseThrow(() -> new PedidoNaoEncontradoException(codigoPedido));
-    }
 }

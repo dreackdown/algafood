@@ -1,6 +1,7 @@
 package dev.hugofaria.algafood.domain.event;
 
 import dev.hugofaria.algafood.domain.model.Pedido;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -8,6 +9,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class PedidoConfirmadoEvent {
 
-    private Pedido pedido;
-
+	private Pedido pedido;
+	
 }

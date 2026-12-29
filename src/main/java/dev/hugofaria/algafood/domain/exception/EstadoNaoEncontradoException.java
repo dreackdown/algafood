@@ -2,11 +2,14 @@ package dev.hugofaria.algafood.domain.exception;
 
 public class EstadoNaoEncontradoException extends EntidadeNaoEncontradaException {
 
-    public EstadoNaoEncontradoException(String mensagem) {
-        super(mensagem);
-    }
+	private static final long serialVersionUID = 1L;
 
-    public EstadoNaoEncontradoException(Long estadoId) {
-        this(String.format("Não existe um cadastro de estado com código %d", estadoId));
-    }
+	public EstadoNaoEncontradoException(String mensagem) {
+		super(mensagem);
+	}
+	
+	public EstadoNaoEncontradoException(Long estadoId) {
+		this(String.format("Não existe um cadastro de estado com código %d", estadoId));
+	}
+	
 }
