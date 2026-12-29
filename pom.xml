@@ -19,7 +19,7 @@
 		<java.version>25</java.version>
 		<modelmapper.version>3.2.8</modelmapper.version>
 		<jasperreports.version>6.21.5</jasperreports.version>
-		<aws-java-sdk-s3.version>1.12.204</aws-java-sdk-s3.version>
+		<awssdk.version>2.61.8</awssdk.version>
 		<logback-ext-loggly.version>0.1.5</logback-ext-loggly.version>
 		<springdoc.version>2.10.3</springdoc.version>
 	</properties>
@@ -97,9 +97,16 @@
 		</dependency>
 
 		<dependency>
-			<groupId>com.amazonaws</groupId>
-			<artifactId>aws-java-sdk-s3</artifactId>
-			<version>${aws-java-sdk-s3.version}</version>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>${awssdk.version}</version>
+			<exclusions>
+				<!-- Only the async client needs it. -->
+				<exclusion>
+					<groupId>software.amazon.awssdk</groupId>
+					<artifactId>netty-nio-client</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

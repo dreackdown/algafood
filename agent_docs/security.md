@@ -112,8 +112,6 @@ Manager or SSM Parameter Store.
 - Spring Boot 3.5.x is **out of support since June 2026** and receives no
   security patches. Treat this as the single largest security item on the
   project; the upgrade path is in @agent_docs/architecture.md.
-- `aws-java-sdk-s3` is SDK v1 (maintenance mode): an upgrade target, not
-  something to extend.
 - Check new dependencies against the Spring Boot managed BOM before
   adding them; mismatched versions here tend to break the security filter
   chains first.

@@ -102,15 +102,14 @@ separate piece of work:
    the security configuration and the ModelMapper setup to need rework;
    consider replacing ModelMapper (effectively unmaintained) with
    MapStruct as part of this step.
-3. Also replace AWS SDK v1 (`aws-java-sdk-s3`) with SDK v2, independently of
-   the Boot upgrade.
 
 Keep the integration suite green, without loosening its assertions, through
 each of these steps. It covers the order lifecycle and pricing
 (`PedidoTest`, `PedidoIT`), authorization (`AutorizacaoIT`), the OAuth2 flow
 (`FluxoOAuth2IT`), the JSON contract (`ContratoApiIT`) and the sales report
-(`EstatisticasIT`) and Redis sessions (`SessaoRedisIT`). S3 storage is not
-covered.
+(`EstatisticasIT`), Redis sessions (`SessaoRedisIT`) and S3 storage
+(`S3FotoStorageServiceIT`, against a mock: it proves nothing about real AWS
+permissions).
 
 ## `base64:` keystores do not work under `@SpringBootTest`
 
