@@ -4,7 +4,7 @@ What a new session needs to avoid working against the grain of this system.
 
 ## Layering — DDD-flavoured, not classic MVC
 
-Four top-level packages under `com.algaworks.algafood`, with a one-way
+Four top-level packages under `dev.hugofaria.algafood`, with a one-way
 dependency rule: `api → domain ← infrastructure`, `core` is cross-cutting.
 
 - `domain/` is the center: JPA entities with behaviour (`Pedido.confirmar()`),

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/main/java/com/algaworks/algafood/api/**/*.java"
+  - "src/main/java/dev/hugofaria/algafood/api/**/*.java"
 ---
 
 # API Layer Rules (`api/v1`)

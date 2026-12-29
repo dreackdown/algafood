@@ -63,7 +63,7 @@ ever added, wire it into the pre-commit hook in `.claude/settings.json`.
 # File Structure
 
 ```
-src/main/java/com/algaworks/algafood/
+src/main/java/dev/hugofaria/algafood/
   api/v1/           REST layer, version 1 only — controller, model (output
                     DTOs), model/input (input DTOs), assembler
                     (entity<->DTO + HATEOAS links), openapi (doc interfaces)

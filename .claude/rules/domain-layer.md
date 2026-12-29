@@ -1,7 +1,7 @@
 ---
 paths:
-  - "src/main/java/com/algaworks/algafood/domain/**/*.java"
-  - "src/main/java/com/algaworks/algafood/infrastructure/**/*.java"
+  - "src/main/java/dev/hugofaria/algafood/domain/**/*.java"
+  - "src/main/java/dev/hugofaria/algafood/infrastructure/**/*.java"
 ---
 
 # Domain & Infrastructure Rules

@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
-	<groupId>com.algaworks</groupId>
+	<groupId>dev.hugofaria</groupId>
 	<artifactId>algafood-api</artifactId>
 	<version>0.1.1-SNAPSHOT</version>
 	<name>algafood-api</name>
