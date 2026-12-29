@@ -30,9 +30,9 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import dev.hugofaria.algafood.domain.exception.EntidadeEmUsoException;
 import dev.hugofaria.algafood.domain.exception.EntidadeNaoEncontradaException;
 import dev.hugofaria.algafood.domain.exception.NegocioException;
-import com.fasterxml.jackson.databind.JsonMappingException.Reference;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.fasterxml.jackson.databind.exc.PropertyBindingException;
+import tools.jackson.core.JacksonException.Reference;
+import tools.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.PropertyBindingException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -297,7 +297,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private String joinPath(List<Reference> references) {
 		return references.stream()
-			.map(ref -> ref.getFieldName())
+			.map(ref -> ref.getPropertyName())
 			.collect(Collectors.joining("."));
 	}
 	

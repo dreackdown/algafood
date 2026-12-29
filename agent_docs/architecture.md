@@ -87,8 +87,8 @@ introspection/JWKS URIs are the seams.
 
 ## Version pinning and the upgrade path
 
-Java 25 and Spring Boot **3.5.16** are pinned (see CLAUDE.md). Spring Boot
-3.5.x left OSS support in June 2026; current stable is 4.2.x (Dec 2026). Do
+Java 25 and Spring Boot **4.0.11** are pinned (see CLAUDE.md). Spring Boot
+4.0.x leaves OSS support on 2026-12-31; current stable is 4.2.x (Dec 2026). Do
 not generate code against newer APIs, and do not bump versions as a side
 effect of another task.
 
@@ -96,12 +96,11 @@ When the upgrade is taken on deliberately, do it in steps — each one is a
 separate piece of work:
 
 1. **3.0 → 3.5**: done.
-2. **3.5 → 4.x**: largest jump — Spring Framework 7 / Security 7 /
-   Hibernate 7, and the
-   `spring-boot-starter-web` / HATEOAS / SpringDoc stack all shift. Expect
-   the security configuration and the ModelMapper setup to need rework;
-   consider replacing ModelMapper (effectively unmaintained) with
-   MapStruct as part of this step.
+2. **3.5 → 4.0**: done. OAuth2 clients created through
+   `ClientSettings.builder()` now require PKCE by default; the seeded ones
+   set `require-proof-key` explicitly.
+3. **4.0 → 4.1 → 4.2**: 4.1 removes what 4.0 deprecated, and 4.2 deprecates
+   `server.forward-headers-strategy`.
 
 Keep the integration suite green, without loosening its assertions, through
 each of these steps. It covers the order lifecycle and pricing

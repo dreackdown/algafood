@@ -1,6 +1,6 @@
 # Security Considerations
 
-Specific to this stack (Spring Boot 3.5 + Spring Authorization Server 1.5 +
+Specific to this stack (Spring Boot 4.0 + Spring Security 7 +
 JPA/MySQL + S3) and this domain (PII of clients, order history, photo
 uploads). The project is production-bound, so the items under "Known issues"
 are real debt, not hypotheticals.
@@ -109,8 +109,8 @@ Manager or SSM Parameter Store.
 
 ## Dependencies
 
-- Spring Boot 3.5.x is **out of support since June 2026** and receives no
-  security patches. Treat this as the single largest security item on the
+- Spring Boot 4.0.x is **out of support from 2026-12-31** and then receives
+  no security patches. Treat this as the single largest security item on the
   project; the upgrade path is in @agent_docs/architecture.md.
 - Check new dependencies against the Spring Boot managed BOM before
   adding them; mismatched versions here tend to break the security filter

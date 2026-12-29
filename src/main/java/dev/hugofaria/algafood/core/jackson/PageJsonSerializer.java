@@ -1,28 +1,26 @@
 package dev.hugofaria.algafood.core.jackson;
 
-import java.io.IOException;
-
-import org.springframework.boot.jackson.JsonComponent;
+import org.springframework.boot.jackson.JacksonComponent;
 import org.springframework.data.domain.Page;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-@JsonComponent
-public class PageJsonSerializer extends JsonSerializer<Page<?>> {
+@JacksonComponent
+public class PageJsonSerializer extends ValueSerializer<Page<?>> {
 
 	@Override
 	public void serialize(Page<?> page, JsonGenerator gen, 
-			SerializerProvider serializers) throws IOException {
+			SerializationContext context) {
 		
 		gen.writeStartObject();
 		
-		gen.writeObjectField("content", page.getContent());
-		gen.writeNumberField("size", page.getSize());
-		gen.writeNumberField("totalElements", page.getTotalElements());
-		gen.writeNumberField("totalPages", page.getTotalPages());
-		gen.writeNumberField("number", page.getNumber());
+		gen.writePOJOProperty("content", page.getContent());
+		gen.writeNumberProperty("size", page.getSize());
+		gen.writeNumberProperty("totalElements", page.getTotalElements());
+		gen.writeNumberProperty("totalPages", page.getTotalPages());
+		gen.writeNumberProperty("number", page.getNumber());
 		
 		gen.writeEndObject();
 	}
