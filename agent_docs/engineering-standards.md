@@ -42,11 +42,20 @@ section or in `.claude/rules/` — this file explains the "why," not the
 
 - **Two gates, deliberately different.** The full gate is
   `./mvnw clean verify` — it compiles, runs unit tests and runs the `*IT`
-  integration tests via Failsafe; it belongs in CI, and it needs a live
-  MySQL. The pre-commit hook in `.claude/settings.json` runs
-  `./mvnw -q clean test` instead, so committing does not require the
-  database container to be up. There is no separate lint/typecheck step;
-  the compiler and the test suite are the gate.
+  integration tests via Failsafe, and it needs a live MySQL. It runs in CI
+  (`.github/workflows/ci.yml`, on every push and PR to `main`, against a
+  MySQL 8 service, on JDK 17 and 25). The pre-commit hook in
+  `.claude/settings.json` runs `./mvnw -q clean test` instead, so committing
+  does not require the database container to be up. There is no separate
+  lint/typecheck step; the compiler and the test suite are the gate.
+- **The test context needs configuration the `development` profile normally
+  supplies.** The `*IT` tests use `@TestPropertySource("/application-test.properties")`
+  and do not activate a profile, so `algafood.jwt.keystore.*` and
+  `algafood.email.remetente` — both `@Validated` and both absent from that
+  file — must come from the environment, or the context will not start. CI
+  generates a throwaway keypair per run; locally the gitignored `.env`
+  supplies them. Anything new that is `@Validated` and only configured in a
+  profile has to be added in both places.
 - **Type safety:** Java 17 with no additional static-analysis tooling today.
   If one is added, prefer it over prose rules and reference its command in
   CLAUDE.md.
