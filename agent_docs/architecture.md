@@ -87,36 +87,30 @@ introspection/JWKS URIs are the seams.
 
 ## Version pinning and the upgrade path
 
-Java 17 and Spring Boot **3.0.0** are pinned (see CLAUDE.md). Spring Boot
-3.0.x left OSS support in Nov 2023; current stable is 4.2.x (Dec 2026). Do
+Java 17 and Spring Boot **3.5.16** are pinned (see CLAUDE.md). Spring Boot
+3.5.x left OSS support in June 2026; current stable is 4.2.x (Dec 2026). Do
 not generate code against newer APIs, and do not bump versions as a side
 effect of another task.
 
 When the upgrade is taken on deliberately, do it in steps — each one is a
 separate piece of work:
 
-1. **3.0 → 3.1**: `spring-boot-starter-oauth2-authorization-server`
-   replaces the standalone `spring-security-oauth2-authorization-server`
-   dependency; Authorization Server 1.1 renames parts of the config DSL.
-2. **3.1 → 3.2 → 3.4**: `MySQL57Dialect` is removed — switch to
-   `org.hibernate.dialect.MySQLDialect` (or drop the explicit dialect).
-   Replace `mysql-connector-java` with `mysql-connector-j`. Note
-   `spring.redis.*` became `spring.data.redis.*` in 3.1.
-3. **3.4 → 3.5**: last 3.x step; clear all deprecation warnings here.
-4. **3.5 → 4.x**: largest jump — Spring Framework 7 / Security 7 /
+1. **3.0 → 3.5**: done.
+2. **3.5 → 4.x**: largest jump — Spring Framework 7 / Security 7 /
    Hibernate 7, minimum Java 17 (Java 25 LTS recommended), and the
    `spring-boot-starter-web` / HATEOAS / SpringDoc stack all shift. Expect
    the security configuration and the ModelMapper setup to need rework;
    consider replacing ModelMapper (effectively unmaintained) with
    MapStruct as part of this step.
-5. Also replace AWS SDK v1 (`aws-java-sdk-s3`) with SDK v2, independently of
+3. Also replace AWS SDK v1 (`aws-java-sdk-s3`) with SDK v2, independently of
    the Boot upgrade.
 
 Keep the integration suite green, without loosening its assertions, through
 each of these steps. It covers the order lifecycle and pricing
 (`PedidoTest`, `PedidoIT`), authorization (`AutorizacaoIT`), the OAuth2 flow
 (`FluxoOAuth2IT`), the JSON contract (`ContratoApiIT`) and the sales report
-(`EstatisticasIT`). S3 storage and Redis sessions are not covered.
+(`EstatisticasIT`) and Redis sessions (`SessaoRedisIT`). S3 storage is not
+covered.
 
 ## `base64:` keystores do not work under `@SpringBootTest`
 

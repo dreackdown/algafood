@@ -31,8 +31,8 @@ services:
       - .env
     environment:
       DB_HOST: algafood-mysql
-      SPRING_SESSION_STORE_TYPE: redis
-      SPRING_REDIS_HOST: algafood-redis
+      SPRING_AUTOCONFIGURE_EXCLUDE: ""
+      SPRING_DATA_REDIS_HOST: algafood-redis
       SPRING_PROFILES_ACTIVE: development
     networks:
       - algafood-network

@@ -60,7 +60,7 @@ public abstract class AbstractApiIT {
 	static void configurar(DynamicPropertyRegistry registry) throws IOException {
 		Path fotos = Files.createTempDirectory("algafood-it-fotos");
 
-		registry.add("server.port", () -> PORT);
+		registry.add("algafood.test.port", () -> PORT);
 		registry.add("algafood.auth.provider-url", () -> BASE_URL);
 		registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", () -> BASE_URL + "/oauth2/jwks");
 		registry.add("algafood.jwt.keystore.jks-location", () -> KEY_STORE.toUri().toString());

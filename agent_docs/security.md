@@ -1,6 +1,6 @@
 # Security Considerations
 
-Specific to this stack (Spring Boot 3.0 + Spring Authorization Server 1.0 +
+Specific to this stack (Spring Boot 3.5 + Spring Authorization Server 1.5 +
 JPA/MySQL + S3) and this domain (PII of clients, order history, photo
 uploads). The project is production-bound, so the items under "Known issues"
 are real debt, not hypotheticals.
@@ -98,7 +98,7 @@ Manager or SSM Parameter Store.
 - RDS must not be publicly accessible; the app reaches it inside the VPC,
   TLS enforced on the JDBC URL.
 - Redis holds HTTP sessions in production
-  (`spring.session.store-type=redis`) — it must require auth and stay
+  (`spring.autoconfigure.exclude=` cleared) — it must require auth and stay
   private to the VPC; a reachable Redis means session takeover.
 - `server.forward-headers-strategy=framework` is set because the app runs
   behind nginx/ALB. Only trust `X-Forwarded-*` when a proxy you control
@@ -109,12 +109,11 @@ Manager or SSM Parameter Store.
 
 ## Dependencies
 
-- Spring Boot 3.0.0 is **out of support since Nov 2023** and receives no
+- Spring Boot 3.5.x is **out of support since June 2026** and receives no
   security patches. Treat this as the single largest security item on the
   project; the upgrade path is in @agent_docs/architecture.md.
-- `mysql-connector-java` is the retired artifact name (now
-  `mysql-connector-j`) and `aws-java-sdk-s3` is SDK v1 (maintenance mode).
-  Both are upgrade targets, not things to extend.
-- Check new dependencies against the Spring Boot 3.0.0 managed BOM before
+- `aws-java-sdk-s3` is SDK v1 (maintenance mode): an upgrade target, not
+  something to extend.
+- Check new dependencies against the Spring Boot managed BOM before
   adding them; mismatched versions here tend to break the security filter
   chains first.
