@@ -1,6 +1,5 @@
 package dev.hugofaria.algafood.core.security;
 
-import org.apache.http.auth.Credentials;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;

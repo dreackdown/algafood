@@ -1,21 +1,17 @@
 package dev.hugofaria.algafood.infrastructure.service.storage;
 
-import java.net.URL;
-
 import org.springframework.beans.factory.annotation.Autowired;
 
 import dev.hugofaria.algafood.core.storage.StorageProperties;
 import dev.hugofaria.algafood.domain.service.FotoStorageService;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.CannedAccessControlList;
-import com.amazonaws.services.s3.model.DeleteObjectRequest;
-import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.amazonaws.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 
 public class S3FotoStorageService implements FotoStorageService {
 
 	@Autowired
-	private AmazonS3 amazonS3;
+	private S3Client s3Client;
 	
 	@Autowired
 	private StorageProperties storageProperties;
@@ -24,7 +20,9 @@ public class S3FotoStorageService implements FotoStorageService {
 	public FotoRecuperada recuperar(String nomeArquivo) {
 		String caminhoArquivo = getCaminhoArquivo(nomeArquivo);
 		
-		URL url = amazonS3.getUrl(storageProperties.getS3().getBucket(), caminhoArquivo);
+		var url = s3Client.utilities().getUrl(request -> request
+				.bucket(storageProperties.getS3().getBucket())
+				.key(caminhoArquivo));
 		
 		return FotoRecuperada.builder()
 				.url(url.toString()).build();
@@ -35,17 +33,14 @@ public class S3FotoStorageService implements FotoStorageService {
 		try {
 			String caminhoArquivo = getCaminhoArquivo(novaFoto.getNomeAquivo());
 			
-			var objectMetadata = new ObjectMetadata();
-			objectMetadata.setContentType(novaFoto.getContentType());
+			// The SDK needs the length up front. @FileSize keeps photos small enough to buffer.
+			var conteudo = RequestBody.fromBytes(novaFoto.getInputStream().readAllBytes());
 			
-			var putObjectRequest = new PutObjectRequest(
-					storageProperties.getS3().getBucket(),
-					caminhoArquivo,
-					novaFoto.getInputStream(),
-					objectMetadata)
-				.withCannedAcl(CannedAccessControlList.PublicRead);
-			
-			amazonS3.putObject(putObjectRequest);
+			s3Client.putObject(request -> request
+					.bucket(storageProperties.getS3().getBucket())
+					.key(caminhoArquivo)
+					.contentType(novaFoto.getContentType())
+					.acl(ObjectCannedACL.PUBLIC_READ), conteudo);
 		} catch (Exception e) {
 			throw new StorageException("Não foi possível enviar arquivo para Amazon S3.", e);
 		}
@@ -56,10 +51,9 @@ public class S3FotoStorageService implements FotoStorageService {
 		try {
 			String caminhoArquivo = getCaminhoArquivo(nomeArquivo);
 
-			var deleteObjectRequest = new DeleteObjectRequest(
-					storageProperties.getS3().getBucket(), caminhoArquivo);
-
-			amazonS3.deleteObject(deleteObjectRequest);
+			s3Client.deleteObject(request -> request
+					.bucket(storageProperties.getS3().getBucket())
+					.key(caminhoArquivo));
 		} catch (Exception e) {
 			throw new StorageException("Não foi possível excluir arquivo na Amazon S3.", e);
 		}

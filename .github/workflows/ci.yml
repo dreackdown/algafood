@@ -1,7 +1,7 @@
 name: CI
 
 # Full gate: compile, unit tests, package and the *IT integration tests.
-# The tests bring everything they need except MySQL and Redis: AbstractApiIT
+# The tests bring everything they need except MySQL, Redis and S3Mock: AbstractApiIT
 # generates a throwaway JWT keystore and signs its own tokens, so no secret is
 # involved.
 
@@ -46,6 +46,11 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=12
+      # S3FotoStorageServiceIT only. The test waits for it to answer.
+      s3mock:
+        image: adobe/s3mock:5.2.3
+        ports:
+          - 9090:9090
 
     steps:
       - uses: actions/checkout@v5

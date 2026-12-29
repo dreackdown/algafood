@@ -23,7 +23,7 @@ production-bound codebase.
   (JWT and opaque-token introspection)
 - Spring HATEOAS, SpringDoc OpenAPI 2.10.3, ModelMapper 3.2.8, Lombok
 - JasperReports 6.21.5 (sales reports), FreeMarker + Thymeleaf (emails),
-  AWS SDK S3 1.12.204 (photo storage)
+  AWS SDK v2 S3 2.61.8 (photo storage)
 - Deploy target: AWS (EC2/ECS + RDS MySQL + S3), Docker image + nginx proxy
 
 # Commands
@@ -42,7 +42,8 @@ docker compose up -d algafood-mysql algafood-redis
 ./mvnw test
 
 # Integration tests (*IT, Failsafe + RestAssured; wipes algafood_test).
-# Needs MySQL on localhost:3306 (root, empty password) and Redis on 6379
+# Needs MySQL on localhost:3306 (root, empty password), Redis on 6379
+# and S3Mock on 9090 (docker run -d -p 9090:9090 adobe/s3mock:5.2.3)
 ./mvnw verify
 
 # Full validation gate — run before considering any task done
