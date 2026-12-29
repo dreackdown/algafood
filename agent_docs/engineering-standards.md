@@ -40,26 +40,32 @@ section or in `.claude/rules/` — this file explains the "why," not the
 
 ## How these apply to this project
 
-- **Two gates, deliberately different.** The full gate is
-  `./mvnw clean verify` — it compiles, runs unit tests and runs the `*IT`
-  integration tests via Failsafe, and it needs a live MySQL. It runs in CI
-  (`.github/workflows/ci.yml`, on every push and PR to `main`, against a
-  MySQL 8 service, on JDK 17 and 25). The pre-commit hook in
-  `.claude/settings.json` runs `./mvnw -q clean test` instead, so committing
-  does not require the database container to be up. There is no separate
-  lint/typecheck step; the compiler and the test suite are the gate.
+- **Be honest about how weak the current gate is.** CI
+  (`.github/workflows/ci.yml`, every push and PR to `main`, JDK 17 and 25)
+  runs `./mvnw clean verify -DskipITs`, and the pre-commit hook in
+  `.claude/settings.json` runs `./mvnw -q clean test`. Since there are no
+  unit tests and the `*IT` tests are skipped, **both amount to "it compiles
+  and packages"** — nothing verifies behaviour anywhere. Treat a green build
+  as "not obviously broken", never as "tested". There is no separate
+  lint/typecheck step; the compiler is the gate.
+- **The `*IT` tests are currently broken, and not for a subtle reason.** They
+  were written before the API was secured and send no bearer token, so every
+  secured endpoint answers 403. Fixing them means minting a JWT signed with
+  the project's keystore, carrying the right `authorities` and
+  `SCOPE_READ`/`SCOPE_WRITE`, and sending it as a bearer token. Until that
+  happens `-DskipITs` stays, and the header comment in the workflow lists
+  exactly what to restore to widen the gate.
 - **The test context needs configuration the `development` profile normally
-  supplies.** The `*IT` tests use `@TestPropertySource("/application-test.properties")`
-  and do not activate a profile, so the three `@Validated`
-  `@ConfigurationProperties` beans — `algafood.jwt.keystore.*`
-  (`JwtKeyStoreProperties`), `algafood.email.remetente` (`EmailProperties`)
-  and `algafood.auth.provider-url` (`AlgaFoodSecurityProperties`) — must come
-  from the environment, since none of them is in that file and all are set
-  only per profile. Miss one and the context fails to start before a single
-  assertion runs. CI
-  generates a throwaway keypair per run; locally the gitignored `.env`
-  supplies them. Anything new that is `@Validated` and only configured in a
-  profile has to be added in both places.
+  supplies.** The `*IT` tests use
+  `@TestPropertySource("/application-test.properties")` and activate no
+  profile, so the three `@Validated` `@ConfigurationProperties` beans —
+  `algafood.jwt.keystore.*` (`JwtKeyStoreProperties`),
+  `algafood.email.remetente` (`EmailProperties`) and
+  `algafood.auth.provider-url` (`AlgaFoodSecurityProperties`) — must come from
+  the environment: none is in that file and all are set only per profile.
+  Miss one and the context fails to start before a single assertion runs.
+  Anything new that is `@Validated` and configured only in a profile has to be
+  added wherever the tests get their environment too.
 - **Type safety:** Java 17 with no additional static-analysis tooling today.
   If one is added, prefer it over prose rules and reference its command in
   CLAUDE.md.
