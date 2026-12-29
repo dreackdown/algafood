@@ -56,17 +56,10 @@ the app on the host against the composed MySQL, set
 tests. Never point the test profile at a database you care about — check
 which datasource is active before running `./mvnw verify`.
 
-## Git — not initialized yet
+## Git
 
-The project root has a `.gitignore` but no `.git` directory. Before using
-the `pr-writer` skill or any branch workflow, initialize the repository:
-
-```
-git init && git add . && git commit -m "chore: initial commit"
-```
-
-Once on GitHub, `gh` is the fastest path for PRs and issues
-(`gh pr create`, `gh pr view --web`, `gh run watch` to follow CI).
+`gh` is the fastest path for PRs and issues (`gh pr create`,
+`gh pr view --web`, `gh run watch` to follow CI).
 
 Git worktrees are worth it here because `./mvnw clean verify` is slow:
 `git worktree add ../algafood-hotfix <branch>` lets a long verify run in one
@@ -74,9 +67,10 @@ tree while you keep working in another, without stashing.
 
 ## Database & migrations
 
-- Flyway config for standalone runs lives in `src/main/resources/flyway.properties`.
-- Inspect migration state with `./mvnw flyway:info` (or
-  `SELECT * FROM flyway_schema_history` in MySQL).
+- Inspect migration state with `SELECT * FROM flyway_schema_history` in
+  MySQL. The Flyway Maven plugin is not configured.
+- `db/testdata/afterMigrate.sql` wipes and reseeds the `development` database
+  on every start.
 - Always add a new `V<N>__description.sql`; never edit an applied migration.
 
 ## API exploration
