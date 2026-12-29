@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -87,6 +88,16 @@ class PedidoIT extends AbstractApiIT {
 		emitir(dados.formaPagamentoAceita.getId(), dados.produtoDeOutroRestaurante.getId())
 			.statusCode(400)
 			.body("title", equalTo("Violação de regra de negócio"));
+	}
+
+	@Test
+	void deveValidarCadaItemDoPedido() {
+		given().spec(cliente).contentType(ContentType.JSON)
+			.body(Map.of("itens", List.of(Map.of("produtoId", dados.produto.getId(), "quantidade", 0))))
+			.post("/v1/pedidos")
+			.then()
+			.statusCode(400)
+			.body("objects.name", hasItem("itens[0].quantidade"));
 	}
 
 	@Test

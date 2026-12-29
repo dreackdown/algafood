@@ -87,8 +87,8 @@ introspection/JWKS URIs are the seams.
 
 ## Version pinning and the upgrade path
 
-Java 25 and Spring Boot **4.0.11** are pinned (see CLAUDE.md). Spring Boot
-4.0.x leaves OSS support on 2026-12-31; current stable is 4.2.x (Dec 2026). Do
+Java 25 and Spring Boot **4.2.1** are pinned (see CLAUDE.md). Spring Boot
+4.2.x has OSS support until 2027-12-31. Do
 not generate code against newer APIs, and do not bump versions as a side
 effect of another task.
 
@@ -99,8 +99,7 @@ separate piece of work:
 2. **3.5 → 4.0**: done. OAuth2 clients created through
    `ClientSettings.builder()` now require PKCE by default; the seeded ones
    set `require-proof-key` explicitly.
-3. **4.0 → 4.1 → 4.2**: 4.1 removes what 4.0 deprecated, and 4.2 deprecates
-   `server.forward-headers-strategy`.
+3. **4.0 → 4.2**: done.
 
 Keep the integration suite green, without loosening its assertions, through
 each of these steps. It covers the order lifecycle and pricing
