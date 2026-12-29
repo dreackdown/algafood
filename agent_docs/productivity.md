@@ -34,9 +34,9 @@ rebuilding the jar during development.
 # MySQL 8 (host port 13306) + Redis, without the app
 docker compose up -d algafood-mysql algafood-redis
 
-# Full stack including the app behind nginx (needs the image built first)
-./mvnw clean package dockerfile:build -Pdocker -DskipTests
-docker compose up -d
+# Full stack including the app behind nginx (the image copies the built jar)
+./mvnw clean package -DskipTests
+docker compose up -d --build
 
 # Tail the app logs
 docker compose logs -f algafood-api
@@ -109,12 +109,7 @@ variables from Secrets Manager / SSM, never a file.
 
 ## Build toolchain gotcha
 
-The machine runs JDK 25 while the project targets Java 17. Two `pom.xml`
-settings make that work; if a clean checkout fails with `cannot find symbol`
-on Lombok-generated getters, one of them is missing:
-
-- `<lombok.version>1.18.42</lombok.version>` — the Boot 3.0.0 BOM pins
-  1.18.24, which cannot run as a processor on JDK 21+.
-- `maven-compiler-plugin` with explicit `annotationProcessorPaths` — JDK 23
-  stopped auto-discovering annotation processors on the classpath, so
-  Lombok silently does nothing without it.
+The build needs JDK 25. If a clean checkout fails with `cannot find symbol`
+on Lombok-generated getters, `maven-compiler-plugin` lost its explicit
+`annotationProcessorPaths`: JDK 23 stopped auto-discovering annotation
+processors on the classpath, so Lombok silently does nothing without it.

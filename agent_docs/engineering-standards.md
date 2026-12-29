@@ -40,13 +40,11 @@ section or in `.claude/rules/` — this file explains the "why," not the
 
 ## How these apply to this project
 
-- **Be honest about how weak the current gate is.** CI
-  (`.github/workflows/ci.yml`, every push and PR to `main`, JDK 17 and 25)
-  runs `./mvnw clean verify -DskipITs`, and the pre-commit hook in
-  `.claude/settings.json` runs `./mvnw -q clean test`. Since there are no
-  unit tests and the `*IT` tests are skipped, **both amount to "it compiles
-  and packages"** — nothing verifies behaviour anywhere. Treat a green build
-  as "not obviously broken", never as "tested". There is no separate
+- **Know what the gate covers.** CI (`.github/workflows/ci.yml`, every push
+  and PR to `main`) runs `./mvnw clean verify`, integration tests included,
+  and builds the Docker image. The pre-commit hook in `.claude/settings.json`
+  runs `./mvnw -q clean test`, which is unit tests only. What the integration
+  tests cover is listed in `agent_docs/architecture.md`. There is no separate
   lint/typecheck step; the compiler is the gate.
 - **The `*IT` tests are currently broken, and not for a subtle reason.** They
   were written before the API was secured and send no bearer token, so every
@@ -66,7 +64,7 @@ section or in `.claude/rules/` — this file explains the "why," not the
   Miss one and the context fails to start before a single assertion runs.
   Anything new that is `@Validated` and configured only in a profile has to be
   added wherever the tests get their environment too.
-- **Type safety:** Java 17 with no additional static-analysis tooling today.
+- **Type safety:** Java 25 with no additional static-analysis tooling today.
   If one is added, prefer it over prose rules and reference its command in
   CLAUDE.md.
 - **Test-driven bug fixes:** write the failing test as a `*IT` integration

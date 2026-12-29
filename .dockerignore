@@ -1,0 +1,4 @@
+# Only what the Dockerfile copies: keeps .env and .git out of the build context.
+*
+!target/algafood-api-*.jar
+!wait-for-it.sh
