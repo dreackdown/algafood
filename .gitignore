@@ -37,3 +37,7 @@ build/
 ### Third-party AI kit content (not ours to redistribute) ###
 .claude/skills/
 .claude/hooks/README.md
+
+### Local JWT keystores ###
+*.p12
+*.jks

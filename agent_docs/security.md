@@ -7,19 +7,17 @@ are real debt, not hypotheticals.
 
 ## ⚠️ Known issues already in this repo — fix before any real deployment
 
-These are committed to the repository today. Do not replicate the pattern,
-and flag it whenever touching the surrounding code:
+Do not replicate these patterns, and flag them whenever touching the
+surrounding code:
 
-1. **Private JWT keystore is committed as base64 in
-   `src/main/resources/application-development.properties`**, together with
-   `algafood.jwt.keystore.password=123456`. Anyone with repo access can mint
-   valid access tokens. Production must load the keystore from outside the
-   artifact (env var / AWS Secrets Manager / Parameter Store) and use a new
-   keypair — the committed one is permanently compromised.
-2. **OAuth2 client secrets are hardcoded**: `backend123` in
-   `application.properties` / `application-production.properties`,
-   `web123` under `springdoc.swagger-ui.oauth.client-secret`. Rotate and
-   externalize.
+1. **The original JWT keystore is compromised.** It used to live in
+   `application-development.properties` and no longer does: the keystore now
+   comes from `ALGAFOOD_JWT_KEYSTORE_*`. Never reuse the old one. Production
+   needs a new keypair, loaded from AWS Secrets Manager or Parameter Store.
+2. **The development OAuth2 client secrets are public**: `backend123`
+   (`algafood-backend`) and `web123` (`algafood-web`). They match the hashes
+   seeded by `db/testdata/afterMigrate.sql`, which only the `development`
+   profile loads. Production needs new clients with new secrets.
 3. **Empty MySQL root password** in the development profile and in
    `docker-compose.yml` (`MYSQL_ALLOW_EMPTY_PASSWORD: "yes"`). Acceptable
    only for a throwaway local container; never for RDS.
@@ -47,8 +45,10 @@ Manager or SSM Parameter Store.
   (`SCOPE_READ` / `SCOPE_WRITE`) with domain permissions
   (`EDITAR_COZINHAS`, `CONSULTAR_PEDIDOS`, …) and ownership checks in
   `AlgaSecurity`. **Every new endpoint must carry a `@CheckSecurity`
-  annotation.** An endpoint with no annotation is reachable by any
-  authenticated token — that is the most likely way to introduce a hole here.
+  annotation.** An endpoint with no annotation is **public**, with
+  no token at all, because `ResourceServerConfig` has no
+  `authorizeHttpRequests` — that is the most likely way to introduce a hole
+  here. `AutorizacaoIT` lists the ones that are public today.
 - Ownership-sensitive operations (a client reading their own order, a
   restaurant manager acting on their own restaurant) are enforced in
   `AlgaSecurity` (`podeGerenciarPedidos`, `podeGerenciarFuncionamentoRestaurantes`)

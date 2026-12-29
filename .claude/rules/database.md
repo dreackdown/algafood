@@ -21,5 +21,4 @@ paths:
   database.
 - Integration tests truncate every table via `DatabaseCleaner`. Confirm
   which datasource is active before running `./mvnw verify`.
-- MySQL 8 with `MySQL57Dialect` (pinned — see @agent_docs/architecture.md).
-  Avoid syntax that only works on newer dialect settings.
+- MySQL 8. Hibernate detects the dialect from the connection; do not pin one.
