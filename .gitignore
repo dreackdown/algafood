@@ -33,3 +33,7 @@ build/
 ### Local secrets ###
 .env
 *-local.properties
+
+### Third-party AI kit content (not ours to redistribute) ###
+.claude/skills/
+.claude/hooks/README.md
