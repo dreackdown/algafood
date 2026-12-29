@@ -50,9 +50,13 @@ section or in `.claude/rules/` — this file explains the "why," not the
   lint/typecheck step; the compiler and the test suite are the gate.
 - **The test context needs configuration the `development` profile normally
   supplies.** The `*IT` tests use `@TestPropertySource("/application-test.properties")`
-  and do not activate a profile, so `algafood.jwt.keystore.*` and
-  `algafood.email.remetente` — both `@Validated` and both absent from that
-  file — must come from the environment, or the context will not start. CI
+  and do not activate a profile, so the three `@Validated`
+  `@ConfigurationProperties` beans — `algafood.jwt.keystore.*`
+  (`JwtKeyStoreProperties`), `algafood.email.remetente` (`EmailProperties`)
+  and `algafood.auth.provider-url` (`AlgaFoodSecurityProperties`) — must come
+  from the environment, since none of them is in that file and all are set
+  only per profile. Miss one and the context fails to start before a single
+  assertion runs. CI
   generates a throwaway keypair per run; locally the gitignored `.env`
   supplies them. Anything new that is `@Validated` and only configured in a
   profile has to be added in both places.

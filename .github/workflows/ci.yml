@@ -80,6 +80,9 @@ jobs:
           # value is only set in the development profile, which the tests do
           # not activate.
           ALGAFOOD_EMAIL_REMETENTE: AlgaFood CI <ci@algafood.local>
+          # AlgaFoodSecurityProperties.providerUrl is @NotBlank and is also
+          # only set per profile.
+          ALGAFOOD_AUTH_PROVIDER_URL: http://localhost:8080
           ALGAFOOD_STORAGE_LOCAL_DIRETORIO_FOTOS: /tmp/algafood-fotos
         # clean verify compiles, runs the unit tests and runs the *IT
         # integration tests through Failsafe against the MySQL service above.
