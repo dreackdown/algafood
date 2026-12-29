@@ -1,23 +1,8 @@
 name: CI
 
-# SCOPE: narrowed on purpose. `-DskipITs` skips the *IT integration tests,
-# which currently fail for a pre-existing reason: they were written before the
-# API was secured and send no bearer token, so every secured endpoint answers
-# 403. They run nowhere today, and this gate does not pretend otherwise.
-#
-# TO WIDEN TO THE FULL GATE, once the *IT tests authenticate:
-#   1. Drop `-DskipITs` from the build step.
-#   2. Re-add the MySQL 8 service container — the tests connect as root with an
-#      empty password to localhost:3306 (application-test.properties, which
-#      @TestPropertySource makes impossible to override from here).
-#   3. Re-add the throwaway-keystore step and the environment variables the
-#      test context needs: JwtKeyStoreProperties, EmailProperties and
-#      AlgaFoodSecurityProperties are all @Validated and configured only per
-#      profile, and the *IT tests activate no profile, so the context will not
-#      start without them. The keystore must be a `file:` URL: the `base64:`
-#      prefix depends on a resolver registered in
-#      AlgafoodApiApplication.main(), which @SpringBootTest never calls.
-# All three were proven working in this file's history — see PR #2.
+# Full gate: compile, unit tests, package and the *IT integration tests.
+# The tests bring everything they need except MySQL: AbstractApiIT generates a
+# throwaway JWT keystore and signs its own tokens, so no secret is involved.
 
 on:
   push:
@@ -44,6 +29,22 @@ jobs:
         # by CI rather than by someone's clean checkout.
         java: ['17', '25']
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # application-test.properties connects as root with an empty
+          # password, and @TestPropertySource outranks environment variables,
+          # so the server has to allow it.
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
     steps:
       - uses: actions/checkout@v5
 
@@ -54,11 +55,8 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
-      # verify rather than test: it also packages the jar, so a broken
-      # spring-boot:repackage is caught too. Note there are currently no unit
-      # tests at all, so with -DskipITs this gate is compile + package only.
-      - name: Build and package
-        run: ./mvnw -B clean verify -DskipITs
+      - name: Build and run all tests
+        run: ./mvnw -B clean verify
 
       - name: Upload test reports
         if: ${{ failure() }}

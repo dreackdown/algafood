@@ -112,10 +112,11 @@ separate piece of work:
 5. Also replace AWS SDK v1 (`aws-java-sdk-s3`) with SDK v2, independently of
    the Boot upgrade.
 
-Before starting any of these, make sure the integration test suite actually
-covers the order lifecycle and the authorization rules — today it only
-covers `CadastroCozinhaIT` and `CadastroRestauranteIT`, which is not enough
-to catch a security regression during the upgrade.
+Keep the integration suite green, without loosening its assertions, through
+each of these steps. It covers the order lifecycle and pricing
+(`PedidoTest`, `PedidoIT`), authorization (`AutorizacaoIT`), the OAuth2 flow
+(`FluxoOAuth2IT`), the JSON contract (`ContratoApiIT`) and the sales report
+(`EstatisticasIT`). S3 storage and Redis sessions are not covered.
 
 ## `base64:` keystores do not work under `@SpringBootTest`
 
